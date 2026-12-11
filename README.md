@@ -1,6 +1,4 @@
-Your existing `README.md` is already very strong—it has real engineering depth, specific module names (`resume_parser.py`, `question_generator.py`, `retriever.py`), and a compelling real-world testing story about surviving model deprecations and `429` rate limits.
 
-Below is an upgraded, polished version that keeps **100% of your technical accuracy, real-world verification details, and setup commands**, while fixing the Markdown formatting (wrapping code blocks and directory trees in triple backticks so GitHub renders them cleanly) and adding badges and a recruiter-friendly executive flow:
 
 ```markdown
 # AI-Powered Candidate Screening System
