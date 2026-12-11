@@ -1,6 +1,3 @@
-
-
-```markdown
 # AI-Powered Candidate Screening System
 
 A role-based technical screening system that simulates a structured interview. Instead of pulling questions from a static bank, it generates them live using a **Retrieval-Augmented Generation (RAG)** pipeline over a role-specific knowledge base, dynamically steered by the candidate's own resume.
@@ -30,17 +27,14 @@ venv\Scripts\activate          # On macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 copy .env.example .env        # On macOS/Linux: cp .env.example .env
 uvicorn app.main:app --reload --reload-dir app
-
 ```
 
 ### Frontend
-
 ```bash
 cd frontend
 npm install
 copy .env.example .env        # On macOS/Linux: cp .env.example .env
 npm run dev
-
 ```
 
 Open **`http://localhost:5173`** in your browser (ensure the backend is running on port **`8000`**).
@@ -73,7 +67,6 @@ backend/ (FastAPI)
 ├── rag/              # Retrieval + question generation pipeline
 ├── resume_parser.py  # Resume -> structured skills/technologies/domains
 └── models.py         # SQLAlchemy ORM (SQLite by default)
-
 ```
 
 **Strict Separation of Concerns:** Routers never touch the database or RAG pipeline directly—they call into `services/`, which coordinate `rag/` and `models.py`. Swapping SQLite for PostgreSQL, or replacing the vector retrieval store, requires zero changes to router or frontend code.
@@ -83,11 +76,10 @@ backend/ (FastAPI)
 ## 4. Key Design Decisions
 
 ### 4.1 Dual-Mode Operation (Offline / Gemini)
-
 Every AI-dependent component implements two execution paths:
 
 | Component | Offline Mode (Default, No API Key) | Gemini Mode (`GEMINI_API_KEY` Set) |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | **Retrieval** | TF-IDF + cosine similarity | Dense semantic re-ranking blended with TF-IDF shortlist |
 | **Resume Parsing** | Keyword-taxonomy extraction | LLM-based structured profile extraction |
 | **Question Generation** | Template-filled questions grounded in retrieved chunks | Context-aware LLM question synthesis (`gemini-3.6-flash`) |
@@ -98,24 +90,19 @@ Every function attempts Gemini first and silently falls back to offline mode on 
 > **Field-Verified Resilience:** During live testing, a single session hit three separate external failures: two Gemini model deprecations within hours (`gemini-1.5-flash` and `gemini-2.5-flash`) followed by a free-tier `429` rate limit on a preview model. In every case, the interview continued end-to-end via automatic offline fallback with zero crashes or broken UI states.
 
 ### 4.2 Hybrid Retrieval: TF-IDF Baseline + Semantic Rerank
-
 TF-IDF provides a deterministic, dependency-light lexical baseline. When a Gemini key is active, shortlisted chunks are re-scored using dense embeddings and blended with the lexical score—mirroring production hybrid retrieval pipelines.
 
 ### 4.3 Section-Aware Chunking
-
 The knowledge base is split along Markdown `##` section headers first (preserving natural topic boundaries) and only subdivides via a sliding window with overlap if a section exceeds the target chunk size. As a result, chunks rarely straddle unrelated concepts.
 
 ### 4.4 Adaptive Difficulty Calibration
-
 After each answer is scored, `next_difficulty()` dynamically adjusts the next question's level—escalating difficulty on strong answers (`>= 0.75`) and easing off on weak responses (`< 0.35`). Verified live: detailed, on-topic responses progressed difficulty from **Medium** to **Hard**, while brief or off-target answers stepped it back down.
 
 ### 4.5 End-to-End Traceability
-
 Each persisted `Question` record stores `source_chunk_ids` and `source_excerpt`. The UI exposes this via a **"Why this question?"** toggle so every score is fully auditable:
 `Context ──► Question ──► Answer ──► Score`
 
 ### 4.6 Resume-Driven Topic Rotation
-
 Topics follow a per-role rotation, while each retrieval query is biased toward the candidate's parsed skills. Two candidates interviewing for the same role with different backgrounds receive distinctly grounded questions on the same core topic.
 
 ---
